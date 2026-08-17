@@ -1,0 +1,269 @@
+@import "tailwindcss";
+
+/* ===================================================================
+   Design tokens — "ledger" system
+   A paper-and-ink receipt aesthetic: a bill should look and feel like
+   a bill. Warm-grey paper, ink text, a rubber-stamp red for the one
+   action that matters (Pay), and a deep ink-green for settled/paid.
+   =================================================================== */
+:root {
+  --paper: #f2f3ee;
+  --paper-raised: #fffdf9;
+  --ink: #1c1e19;
+  --ink-soft: #62675c;
+  --ink-faint: #9a9d8f;
+  --line: #dcddd1;
+  --line-strong: #c7c9ba;
+
+  --stamp: #bc3b26;
+  --stamp-dark: #9a2f1d;
+  --stamp-soft: #f6e3dd;
+
+  --paid: #1f5f4d;
+  --paid-soft: #e3ede9;
+
+  --focus: #2a5a94;
+
+  --radius-card: 22px;
+  --radius-control: 10px;
+
+  --shadow-card: 0 1px 2px rgba(28, 30, 25, 0.04), 0 18px 40px -20px rgba(28, 30, 25, 0.28);
+  --shadow-control: 0 1px 2px rgba(28, 30, 25, 0.06);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  background: var(--paper);
+  background-image:
+    radial-gradient(circle at 1px 1px, rgba(28, 30, 25, 0.055) 1px, transparent 0);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font-family: var(--font-body), Arial, Helvetica, sans-serif;
+  min-height: 100svh;
+}
+
+::selection {
+  background: var(--stamp-soft);
+  color: var(--stamp-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* ---------- typography helpers ---------- */
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), "Courier New", monospace;
+}
+
+.eyebrow {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.7rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+}
+
+/* ---------- the ticket / receipt card ----------
+   A card with a torn-perforation seam. Two notches are cut into the
+   left and right edges at the seam using the page background color,
+   and a dashed rule runs across the seam to complete the tear line. */
+.ticket {
+  position: relative;
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.ticket__seam {
+  position: relative;
+  height: 0;
+  border-top: 1.5px dashed var(--line-strong);
+  margin: 0 22px;
+}
+
+.ticket__seam::before,
+.ticket__seam::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 26px;
+  height: 26px;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  transform: translateY(-50%);
+}
+
+.ticket__seam::before {
+  left: -44px;
+}
+
+.ticket__seam::after {
+  right: -44px;
+}
+
+/* ---------- rubber stamp (paid marker) ---------- */
+.stamp {
+  position: absolute;
+  top: 28px;
+  right: 24px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.45em 0.9em;
+  border: 2.5px solid var(--paid);
+  border-radius: 10px;
+  color: var(--paid);
+  font-family: var(--font-mono), monospace;
+  font-weight: 600;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  transform: rotate(-7deg);
+  animation: stamp-in 340ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+  animation-delay: 120ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp {
+    animation: none;
+  }
+}
+
+@keyframes stamp-in {
+  0% {
+    opacity: 0;
+    transform: rotate(-7deg) scale(1.7);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-7deg) scale(1);
+  }
+}
+
+/* ---------- form controls ---------- */
+.field-label {
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.field-input {
+  width: 100%;
+  background: var(--paper-raised);
+  border: 1.5px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  box-shadow: var(--shadow-control);
+  padding: 0.85em 1em;
+  font-family: var(--font-mono), monospace;
+  font-size: 1.05rem;
+  letter-spacing: 0.03em;
+  color: var(--ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.field-input::placeholder {
+  color: var(--ink-faint);
+}
+
+.field-input:hover {
+  border-color: var(--ink-faint);
+}
+
+.field-input:focus-visible {
+  border-color: var(--focus);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(42, 90, 148, 0.16);
+}
+
+.field-input[aria-invalid="true"] {
+  border-color: var(--stamp);
+}
+
+.field-input[aria-invalid="true"]:focus-visible {
+  box-shadow: 0 0 0 3px rgba(188, 59, 38, 0.16);
+}
+
+/* ---------- buttons ---------- */
+.btn-stamp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  width: 100%;
+  background: var(--stamp);
+  color: #fdf6f1;
+  border: none;
+  border-radius: var(--radius-control);
+  padding: 0.95em 1.3em;
+  font-family: var(--font-body), sans-serif;
+  font-weight: 600;
+  font-size: 0.98rem;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+  box-shadow: 0 1px 2px rgba(154, 47, 29, 0.3), 0 14px 24px -14px rgba(154, 47, 29, 0.65);
+}
+
+.btn-stamp:hover:not(:disabled) {
+  background: var(--stamp-dark);
+  transform: translateY(-1px);
+}
+
+.btn-stamp:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-stamp:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+.spinner {
+  width: 1.05em;
+  height: 1.05em;
+  border-radius: 999px;
+  border: 2px solid rgba(253, 246, 241, 0.4);
+  border-top-color: #fdf6f1;
+  animation: spin 700ms linear infinite;
+  flex: none;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1400ms;
+  }
+}
